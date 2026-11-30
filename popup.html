@@ -3,11 +3,34 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { width: 260px; padding: 12px; font: 14px sans-serif; }
-    h1 { font-size: 16px; margin: 0 0 12px; }
-    label { display: block; margin-bottom: 12px; }
-    .row { display: flex; justify-content: space-between; align-items: center; }
+    body { width: 280px; padding: 12px; font: 14px sans-serif; }
+    h1 { font-size: 16px; margin: 0 0 10px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
+         color: #666; margin: 16px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .block { margin-bottom: 12px; }
+    .hint { font-size: 11px; color: #888; }
     input[type=range] { width: 100%; }
+
+    /* Rainbow hue bar */
+    #highlightHue {
+      -webkit-appearance: none; appearance: none;
+      height: 10px; border-radius: 5px; margin: 8px 0 0;
+      background: linear-gradient(to right,
+        hsl(0,75%,45%), hsl(60,75%,45%), hsl(120,75%,45%),
+        hsl(180,75%,45%), hsl(240,75%,45%), hsl(300,75%,45%), hsl(360,75%,45%));
+    }
+    #highlightHue::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 2px solid #555; cursor: pointer;
+    }
+    #swatch { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #aaa; }
+
+    #siteList { list-style: none; padding: 0; margin: 4px 0 0; max-height: 90px; overflow-y: auto; }
+    #siteList li { display: flex; justify-content: space-between; align-items: center;
+               padding: 2px 0; font-size: 13px; }
+    #siteList button { border: none; background: none; color: #d93025; cursor: pointer; font-size: 14px; }
+    .empty { color: #888; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -15,13 +38,60 @@
 
   <label class="row">
     <span>Enabled</span>
-    <input type="checkbox" id="enabled">
+    <input type="checkbox" data-key="enabled">
   </label>
 
-  <label>
-    Sensitivity threshold: <strong id="thresholdValue"></strong>
-    <input type="range" id="threshold" min="0.3" max="0.95" step="0.05">
+  <h2>Display</h2>
+
+  <label class="row">
+    <span>Show clickbait text</span>
+    <input type="checkbox" data-key="showText">
   </label>
+  <label class="row">
+    <span>Show highlight</span>
+    <input type="checkbox" data-key="showHighlight">
+  </label>
+  <label class="row">
+    <span>Show badge icon</span>
+    <input type="checkbox" data-key="showBadge">
+  </label>
+  <label class="row">
+    <span>Show percentage score</span>
+    <input type="checkbox" data-key="showScore">
+  </label>
+
+  <div class="block">
+    <div class="row" style="margin-bottom:0">
+      <span>Highlight color</span>
+      <div id="swatch"></div>
+    </div>
+    <input type="range" id="highlightHue" min="0" max="360" step="1">
+  </div>
+
+  <label class="row">
+    <span>Color blind mode <span class="hint">(coming soon)</span></span>
+    <input type="checkbox" data-key="colorblindMode" disabled>
+  </label>
+
+  <h2>Advanced</h2>
+
+  <div class="block">
+    <label>
+      Sensitivity threshold: <strong id="thresholdValue"></strong>
+      <input type="range" id="threshold" min="0.3" max="0.95" step="0.05">
+    </label>
+    <div class="hint">Lower catches more headlines but flags more false positives.</div>
+  </div>
+
+  <label class="row">
+    <span>Disable on <strong id="siteName">this site</strong></span>
+    <input type="checkbox" id="siteToggle">
+    </label>
+
+    <div class="block">
+    <div class="hint">Disabled sites</div>
+    <ul id="siteList"></ul>
+    </div>
 
   <script src="popup.js"></script>
 </body>

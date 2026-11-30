@@ -1,7 +1,4 @@
 const SELECTOR = "h1, h2, h3, h4, [role=heading], a";
-let settings = { enabled: true, threshold: 0.7 };
-const scores = new Map(); // element -> clickbait score
-const badges = new Map(); // element -> badge element currently shown
 const seen = new WeakSet();
 
 function findCandidates(root = document) {
@@ -18,37 +15,82 @@ function findCandidates(root = document) {
   });
 }
 
-function addBadge(el, score) {
-  const badge = document.createElement("span");
-  badge.dataset.cbBadge = "1";
-  badge.textContent = `${Math.round(score * 100)}%`;
-  badge.title = "Likely clickbait";
-  badge.style.cssText =
-    "margin-left:6px;padding:1px 6px;border-radius:10px;font:12px sans-serif;" +
-    "background:#d93025;color:#fff;vertical-align:middle;";
-  el.style.outline = "2px solid #d93025";
-  el.after(badge);
-  badges.set(el, badge);
-}
+const DEFAULTS = {
+  enabled: true,
+  threshold: 0.7,
+  showText: true,
+  showHighlight: true,
+  showBadge: true,
+  showScore: true,
+  highlightHue: 5,
+  colorblindMode: false, // reserved for later
+  disabledSites: [],
+};
+let settings = { ...DEFAULTS };
 
-function removeBadge(el) {
+const pageHost = location.hostname.replace(/^www\./, "");
+
+const isActive = () =>
+  settings.enabled &&
+  !(settings.disabledSites || []).some(
+    (site) => pageHost === site || pageHost.endsWith("." + site)
+  );
+
+const scores = new Map(); // element -> clickbait score
+const badges = new Map(); // element -> badge element currently shown
+
+const hueColor = (h) => `hsl(${h}, 75%, 45%)`;
+
+function clearMark(el) {
   badges.get(el)?.remove();
   badges.delete(el);
   el.style.outline = "";
+  el.style.filter = "";
 }
 
+function renderMark(el, score) {
+  clearMark(el);
+  const color = hueColor(settings.highlightHue);
+
+  if (!settings.showText) el.style.filter = "blur(5px)";
+
+  if (settings.showBadge || settings.showScore) {
+    const parts = [];
+    if (settings.showBadge) parts.push("🎣");
+    if (settings.showScore) parts.push(`${Math.round(score * 100)}%`);
+
+    const badge = document.createElement("span");
+    badge.dataset.cbBadge = "1";
+    badge.textContent = parts.join(" ");
+    badge.title = "Likely clickbait";
+    const look = settings.showHighlight
+    ? `background:${color};color:#fff;`
+    : `color:#fff;`;
+    badge.style.cssText =
+    "margin-left:6px;padding:1px 6px;border-radius:10px;font:12px sans-serif;vertical-align:middle;font-weight:600;" +
+    look;
+    el.after(badge);
+    badges.set(el, badge);
+  }
+}
+
+// Re-render every scored element to match current settings
 function applyMarks() {
   for (const [el, score] of scores) {
-    const marked = badges.has(el);
-    const shouldMark = settings.enabled && score >= settings.threshold;
-    if (shouldMark && !marked) addBadge(el, score);
-    else if (!shouldMark && marked) removeBadge(el);
+    if (!el.isConnected) {          // element left the page; forget it
+      badges.get(el)?.remove();
+      badges.delete(el);
+      scores.delete(el);
+      continue;
+    }
+    if (isActive() && score >= settings.threshold) renderMark(el, score);
+    else clearMark(el);
   }
 }
 
 
 async function scan(root) {
-  if (!settings.enabled) return;
+  if (!isActive()) return;
   const els = findCandidates(root);
   if (!els.length) return;
   els.forEach((el) => seen.add(el));
@@ -61,7 +103,7 @@ async function scan(root) {
 
 // Initial scan, then watch for new content (infinite scroll, SPAs)
 let timer;
-chrome.storage.sync.get({ enabled: true, threshold: 0.7 }).then((s) => {
+chrome.storage.sync.get(DEFAULTS).then((s) => {
   settings = s;
   scan(document);
 });
@@ -70,7 +112,7 @@ chrome.storage.onChanged.addListener((changes) => {
   for (const [key, change] of Object.entries(changes)) {
     settings[key] = change.newValue;
   }
-  if (settings.enabled) scan(document); // pick up anything skipped while disabled
+  if (isActive()) scan(document);
   applyMarks();
 });
 
