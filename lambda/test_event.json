@@ -1,0 +1,5 @@
+{
+  "requestContext": { "http": { "method": "POST" } },
+  "body": "{\"texts\": [\"You won't believe what this celebrity did next\", \"Senate passes budget bill after late-night vote\"]}",
+  "isBase64Encoded": false
+}
