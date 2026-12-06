@@ -2,7 +2,7 @@ const FUNCTION_URL = "https://c2tka7224ggyrwmu5vedbadqb40objym.lambda-url.us-eas
 
 /**
  * @param {string[]} texts 
- * @returns {{ clickbait: number }[]}
+ * @returns {Promise<{ clickbait: number }[]>}
  */
 export async function classifyHeadlines(texts) {
   const response = await fetch(FUNCTION_URL, {
