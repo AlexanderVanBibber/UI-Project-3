@@ -1,0 +1,29 @@
+.clickbait-title-highlight {
+  outline: 1px solid #c52f26;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+[data-cb-badge] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 2px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border-inline-start: 3px solid #c52f26;
+  background: #761c17;
+  color: #fff;
+  font: 650 11px/1.3 system-ui, sans-serif;
+  letter-spacing: .015em;
+  pointer-events: none;
+}
+
+[data-cb-badge] strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
