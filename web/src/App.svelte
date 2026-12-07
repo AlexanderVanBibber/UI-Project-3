@@ -3,6 +3,7 @@
   import { createDetector } from './detector.js'
   import './annotation.css'
   import { classifyHeadlines } from './lib/classify.js'
+  import FloatingHeadlines from './lib/FloatingHeadlines.svelte'
 
   const sourceURL = 'https://webis.de/data/webis-clickbait-17.html'
   // Edit this to increase the number of headlines per section. (The total number of headlines will be double this value.)
@@ -20,6 +21,8 @@
   let annotations = $state(true)
   let darkMode = $state(document.documentElement.dataset.theme === 'dark')
   let archiveSize = $state(0)
+  /** Every archived headline, used for the faint floating background. */
+  let backgroundPool = $state.raw(/** @type {string[]} */ ([]))
   let archiveError = $state(false)
   let scoring = $state(false)
   let scoreError = $state(false)
@@ -82,6 +85,7 @@
       ) throw new Error('Invalid headline archive.')
       archive = data
       archiveSize = data.clickbait.length + data.nonClickbait.length
+      backgroundPool = [...data.clickbait, ...data.nonClickbait]
       void shuffle()
     } catch {
       archiveError = true
@@ -121,6 +125,8 @@
     }
   })
 </script>
+
+<FloatingHeadlines pool={backgroundPool} />
 
 <main class="shell">
   <header class="masthead">
