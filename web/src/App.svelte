@@ -5,7 +5,8 @@
   import { classifyHeadlines } from './lib/classify.js'
 
   const sourceURL = 'https://webis.de/data/webis-clickbait-17.html'
-  const perClass = 4
+  // Edit this to increase the number of headlines per section. (The total number of headlines will be double this value.)
+  const perClass = 8
 
   /** @type {{ clickbait: string[], nonClickbait: string[] } | undefined} */
   let archive
@@ -182,7 +183,7 @@
       {#if headlines.length}
         <section class="story-list top-stories" aria-labelledby="top-headlines">
           <h3 class="section-label" id="top-headlines">Top headlines</h3>
-          {#each headlines.slice(0, 3) as headline (headline)}
+          {#each headlines.slice(0, perClass) as headline (headline)}
             <article>
               <h4 data-clickbait-headline>{headline}</h4>
             </article>
@@ -190,7 +191,7 @@
         </section>
         <section class="story-list" aria-labelledby="more-headlines">
           <h3 class="section-label" id="more-headlines">More headlines</h3>
-          {#each headlines.slice(3) as headline (headline)}
+          {#each headlines.slice(perClass, perClass*2) as headline (headline)}
             <article>
               <h4 data-clickbait-headline>{headline}</h4>
             </article>
