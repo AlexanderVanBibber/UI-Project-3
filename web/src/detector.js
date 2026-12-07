@@ -1,5 +1,12 @@
 export const CLICKBAIT_THRESHOLD = 0.7
+const possibleThreshold = 0.5
 const batchSize = 32
+
+/** @param {number | undefined} score @returns {'likely' | 'possible' | null} */
+function scoreLevel(score) {
+  if (score === undefined || score < possibleThreshold) return null
+  return score >= CLICKBAIT_THRESHOLD ? 'likely' : 'possible'
+}
 
 /** @param {Element} element */
 function headlineOf(element) {
@@ -11,22 +18,31 @@ function headlineOf(element) {
 /** @param {Element} element @param {HeadlineEntry} entry */
 function clearMark(element, entry) {
   element.classList.remove('clickbait-title-highlight')
+  element.removeAttribute('data-clickbait-level')
   entry.badge?.remove()
   entry.badge = undefined
 }
 
 /** @param {Element} element @param {HeadlineEntry} entry */
 function applyMark(element, entry) {
-  if (entry.score === undefined || entry.score < CLICKBAIT_THRESHOLD) return
+  const { score } = entry
+  if (score === undefined) return
+  const level = scoreLevel(score)
+  if (!level) return
 
   element.classList.add('clickbait-title-highlight')
+  element.setAttribute('data-clickbait-level', level)
   const badge = document.createElement('span')
-  badge.dataset.cbBadge = ''
+  badge.dataset.cbBadge = level
 
   const label = document.createElement('span')
-  label.textContent = 'Likely clickbait'
+  label.textContent = level === 'likely' ? 'Likely clickbait' : 'Possible clickbait'
   const percent = document.createElement('strong')
-  percent.textContent = `${Math.round(entry.score * 100)}%`
+  const roundedScore = Math.round(score * 100)
+  const displayedScore = level === 'possible'
+    ? Math.min(roundedScore, CLICKBAIT_THRESHOLD * 100 - 1)
+    : roundedScore
+  percent.textContent = `${displayedScore}%`
   badge.append(label, percent)
 
   element.after(badge)
@@ -98,7 +114,12 @@ export function createDetector({ root, selector, classify }) {
       }
     }
 
-    return [...entries.values()].filter(({ score }) => score !== undefined && score >= CLICKBAIT_THRESHOLD).length
+    const counts = { likely: 0, possible: 0 }
+    for (const { score } of entries.values()) {
+      const level = scoreLevel(score)
+      if (level) counts[level]++
+    }
+    return counts
   }
 
   return { scan, setVisible, clear }

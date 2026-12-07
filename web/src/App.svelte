@@ -1,12 +1,11 @@
 <script>
   import { onMount, tick } from 'svelte'
-  import { CLICKBAIT_THRESHOLD, createDetector } from './detector.js'
+  import { createDetector } from './detector.js'
   import './annotation.css'
   import { classifyHeadlines } from './lib/classify.js'
 
-  const sourceURL = 'https://webis.de/data/webis-clickbait-17.htm'
+  const sourceURL = 'https://webis.de/data/webis-clickbait-17.html'
   const perClass = 4
-  const thresholdPercent = Math.round(CLICKBAIT_THRESHOLD * 100)
 
   /** @type {{ clickbait: string[], nonClickbait: string[] } | undefined} */
   let archive
@@ -18,11 +17,12 @@
   /** @type {AbortController | undefined} */
   let request
   let annotations = $state(true)
+  let darkMode = $state(document.documentElement.dataset.theme === 'dark')
   let archiveSize = $state(0)
   let archiveError = $state(false)
   let scoring = $state(false)
   let scoreError = $state(false)
-  /** @type {number | null} */
+  /** @type {{ likely: number, possible: number } | null} */
   let flagged = $state(null)
 
   /** @template T @param {T[]} values @param {number} count */
@@ -49,8 +49,8 @@
 
     try {
       current.signal.throwIfAborted()
-      const count = await detector.scan(current.signal)
-      if (request === current) flagged = count
+      const counts = await detector.scan(current.signal)
+      if (request === current) flagged = counts
     } catch {
       if (request === current && !current.signal.aborted) scoreError = true
     } finally {
@@ -93,6 +93,18 @@
     detector?.setVisible(visible)
   }
 
+  /** @param {boolean} enabled */
+  function setDarkMode(enabled) {
+    darkMode = enabled
+    const theme = enabled ? 'dark' : 'light'
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('clickbait-theme', theme)
+    } catch {
+      // The current page can still switch themes without storage.
+    }
+  }
+
   onMount(() => {
     if (feed) {
       detector = createDetector({
@@ -112,7 +124,7 @@
 <main class="shell">
   <header class="masthead">
     <div>
-      <h3>Clickbait News</h3>
+      <h1>Clickbait News</h1>
       <p>A clickbait detection proof of concept using archived headlines.</p>
     </div>
     <div class="detector-control">
@@ -120,14 +132,24 @@
         <img src="/clickbait-icon.png" width="26" height="26" alt="" />
         <strong>Clickbait Detector</strong>
       </div>
-      <label class="visibility-control">
-        <span>Annotations</span>
-        <input
-          type="checkbox"
-          checked={annotations}
-          onchange={(event) => showAnnotations(event.currentTarget.checked)}
-        />
-      </label>
+      <div class="detector-settings">
+        <label class="switch-control">
+          <span>Annotations</span>
+          <input
+            type="checkbox"
+            checked={annotations}
+            onchange={(event) => showAnnotations(event.currentTarget.checked)}
+          />
+        </label>
+        <label class="switch-control">
+          <span>Dark mode</span>
+          <input
+            type="checkbox"
+            checked={darkMode}
+            onchange={(event) => setDarkMode(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
     </div>
   </header>
 
@@ -146,8 +168,8 @@
           {:else if scoreError}
             <span>The classifier couldn’t return scores.</span>
             <button type="button" class="text-button" onclick={scoreFeed}>Retry</button>
-          {:else if flagged !== null}
-            <span>{flagged} of {headlines.length} flagged at {thresholdPercent}% or higher</span>
+          {:else if flagged}
+            <span>{flagged.likely} likely · {flagged.possible} possible</span>
           {/if}
         </div>
       </div>
@@ -158,16 +180,16 @@
 
     <div class="feed" bind:this={feed}>
       {#if headlines.length}
-        <section class="more-stories" aria-label="Top headlines">
-          <h1 class="section-label">Top headlines</h1>
-          {#each headlines.slice(0, 3) as headline, index (headline)}
-            <article class:lead={index === 0}>
-              <h3 data-clickbait-headline>{headline}</h3>
+        <section class="story-list top-stories" aria-labelledby="top-headlines">
+          <h3 class="section-label" id="top-headlines">Top headlines</h3>
+          {#each headlines.slice(0, 3) as headline (headline)}
+            <article>
+              <h4 data-clickbait-headline>{headline}</h4>
             </article>
           {/each}
         </section>
-        <section class="more-stories" aria-label="More headlines">
-          <h1 class="section-label">More headlines</h1>
+        <section class="story-list" aria-labelledby="more-headlines">
+          <h3 class="section-label" id="more-headlines">More headlines</h3>
           {#each headlines.slice(3) as headline (headline)}
             <article>
               <h4 data-clickbait-headline>{headline}</h4>
