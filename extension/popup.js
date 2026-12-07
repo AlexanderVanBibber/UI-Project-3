@@ -2,22 +2,18 @@ const DEFAULTS = {
   enabled: true,
   threshold: 0.7,
   showText: true,
-  showHighlight: true,
   showBadge: true,
   showScore: true,
-  highlightHue: 5,        // roughly the red used before
-  colorblindMode: false,  // not implemented yet
   disabledSites: [],
+  triggerWords: [],
+  lowercaseText: false,
 };
 
-const hueEl = document.getElementById("highlightHue");
-const swatchEl = document.getElementById("swatch");
 const thresholdEl = document.getElementById("threshold");
 const thresholdValueEl = document.getElementById("thresholdValue");
 
-const hueColor = (h) => `hsl(${h}, 75%, 45%)`;
-
 chrome.storage.sync.get(DEFAULTS).then((s) => {
+  applyTheme(s.darkMode);
   document.querySelectorAll("input[type=checkbox][data-key]").forEach((box) => {
     box.checked = s[box.dataset.key];
     box.addEventListener("change", () => {
@@ -25,17 +21,8 @@ chrome.storage.sync.get(DEFAULTS).then((s) => {
     });
   });
 
-  hueEl.value = s.highlightHue;
-  swatchEl.style.background = hueColor(s.highlightHue);
-
   thresholdEl.value = s.threshold;
   thresholdValueEl.textContent = Number(s.threshold).toFixed(2);
-});
-
-hueEl.addEventListener("input", () => {
-  const hue = Number(hueEl.value);
-  swatchEl.style.background = hueColor(hue);
-  chrome.storage.sync.set({ highlightHue: hue });
 });
 
 thresholdEl.addEventListener("input", () => {
@@ -114,3 +101,61 @@ let currentHost = null;
     renderList(updated);
   });
 })();
+
+const triggerInput = document.getElementById("triggerInput");
+const triggerAdd = document.getElementById("triggerAdd");
+const triggerList = document.getElementById("triggerList");
+
+async function getTriggers() {
+  const { triggerWords } = await chrome.storage.sync.get({ triggerWords: [] });
+  return triggerWords;
+}
+
+function renderTriggers(words) {
+  triggerList.innerHTML = "";
+  if (!words.length) {
+    triggerList.innerHTML = '<li class="empty">None</li>';
+    return;
+  }
+  for (const w of words) {
+    const li = document.createElement("li");
+    li.textContent = w;
+    const btn = document.createElement("button");
+    btn.textContent = "✕";
+    btn.title = "Remove";
+    btn.addEventListener("click", async () => {
+      const updated = (await getTriggers()).filter((x) => x !== w);
+      await chrome.storage.sync.set({ triggerWords: updated });
+      renderTriggers(updated);
+    });
+    li.appendChild(btn);
+    triggerList.appendChild(li);
+  }
+}
+
+async function addTrigger() {
+  const word = triggerInput.value.trim().toLowerCase();
+  if (!word) return;
+  const words = await getTriggers();
+  if (!words.includes(word)) {
+    words.push(word);
+    await chrome.storage.sync.set({ triggerWords: words });
+  }
+  triggerInput.value = "";
+  renderTriggers(words);
+}
+
+triggerAdd.addEventListener("click", addTrigger);
+triggerInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") addTrigger();
+});
+getTriggers().then(renderTriggers);
+
+const applyTheme = (dark) => {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  localStorage.setItem("cbTheme", dark ? "dark" : "light");
+};
+
+document
+  .querySelector('[data-key="darkMode"]')
+  .addEventListener("change", (e) => applyTheme(e.target.checked));
