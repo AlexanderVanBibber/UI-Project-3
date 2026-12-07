@@ -2,43 +2,266 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <script src="theme.js"></script>
   <style>
-    body { width: 280px; padding: 12px; font: 14px sans-serif; }
-    h1 { font-size: 16px; margin: 0 0 10px; }
-    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
-         color: #666; margin: 16px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .block { margin-bottom: 12px; }
-    .hint { font-size: 11px; color: #888; }
-    input[type=range] { width: 100%; }
+    :root {
+      color-scheme: light;
+      --canvas: #fff;
+      --paper: #fff;
+      --soft: #f7f7f7;
+      --ink: #111;
+      --accent: #c93d4a;
+      --muted: #595959;
+      --rule: #dedede;
+      --control-rule: #757575;
 
-    /* Rainbow hue bar */
+      font: 13px/1.5 system-ui, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #202020;
+      --paper: #292929;
+      --soft: #262626;
+      --ink: #fff;
+      --accent: #fff;
+      --muted: #c5c5c5;
+      --rule: #484848;
+      --control-rule: #a0a0a0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      width: 320px;
+      padding: 16px;
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    /* Headings */
+
+    h1 {
+      margin: 0;
+      padding: 12px 0 10px;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+      font: 700 27px/1.1 Georgia, "Times New Roman", serif;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+    }
+
+    h2 {
+      margin: 19px 0 9px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--rule);
+      font: 700 17px/1.2 Georgia, "Times New Roman", serif;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .masthead { margin-bottom: 14px; }
+
+    /* Layout helpers */
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row.flush { margin-bottom: 0; }
+
+    .block { margin-bottom: 14px; }
+
+    .field-label {
+      font-weight: 600;
+    }
+
+    .hint {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    strong { font-weight: 700; }
+
+    /* Toggle switches */
+
+    input[type="checkbox"] {
+      appearance: none;
+      flex: none;
+      width: 34px;
+      height: 19px;
+      margin: 0;
+      padding: 2px;
+      border: 1px solid var(--control-rule);
+      border-radius: 14px;
+      background: var(--paper);
+      cursor: pointer;
+      transition: background 150ms, border-color 150ms;
+    }
+
+    input[type="checkbox"]::before {
+      content: "";
+      display: block;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--control-rule);
+      transition: translate 150ms, background 150ms;
+    }
+
+    input[type="checkbox"]:checked {
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+
+    input[type="checkbox"]:checked::before {
+      translate: 15px 0;
+      background: var(--paper);
+    }
+
+    input[type="checkbox"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Range sliders */
+
+    input[type="range"] {
+      width: 100%;
+      height: 18px;
+      margin: 7px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     #highlightHue {
-      -webkit-appearance: none; appearance: none;
-      height: 10px; border-radius: 5px; margin: 8px 0 0;
-      background: linear-gradient(to right,
-        hsl(0,75%,45%), hsl(60,75%,45%), hsl(120,75%,45%),
-        hsl(180,75%,45%), hsl(240,75%,45%), hsl(300,75%,45%), hsl(360,75%,45%));
+      appearance: none;
+      height: 10px;
+      border-radius: 5px;
+      margin-top: 9px;
+      background: linear-gradient(
+        to right,
+        hsl(0,75%,45%),
+        hsl(60,75%,45%),
+        hsl(120,75%,45%),
+        hsl(180,75%,45%),
+        hsl(240,75%,45%),
+        hsl(300,75%,45%),
+        hsl(360,75%,45%)
+      );
     }
-    #highlightHue::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
-      background: #fff; border: 2px solid #555; cursor: pointer;
-    }
-    #swatch { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #aaa; }
 
-    #siteList { list-style: none; padding: 0; margin: 4px 0 0; max-height: 90px; overflow-y: auto; }
-    #siteList li { display: flex; justify-content: space-between; align-items: center;
-               padding: 2px 0; font-size: 13px; }
-    #siteList button { border: none; background: none; color: #d93025; cursor: pointer; font-size: 14px; }
-    .empty { color: #888; font-size: 12px; }
+    #highlightHue::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--control-rule);
+      border-radius: 50%;
+      background: var(--paper);
+      cursor: pointer;
+    }
+
+    #swatch {
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--control-rule);
+      border-radius: 4px;
+    }
+
+    /* Text input and buttons */
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--control-rule);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input[type="text"]::placeholder { color: var(--muted); }
+
+    .btn {
+      flex: none;
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--paper);
+      font: 600 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Lists (trigger words, disabled sites) */
+
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .item-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-top: 1px solid var(--rule);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .item-list button {
+      flex: none;
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .item-list .empty {
+      border-top: 0;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <h1>Clickbait Detector</h1>
+  <header class="masthead">
+    <h1>Clickbait Detector</h1>
+  </header>
 
   <label class="row">
     <span>Enabled</span>
     <input type="checkbox" data-key="enabled">
+  </label>
+
+  <label class="row">
+    <span>Dark mode</span>
+    <input type="checkbox" data-key="darkMode">
   </label>
 
   <h2>Display</h2>
@@ -48,10 +271,6 @@
     <input type="checkbox" data-key="showText">
   </label>
   <label class="row">
-    <span>Show highlight</span>
-    <input type="checkbox" data-key="showHighlight">
-  </label>
-  <label class="row">
     <span>Show badge icon</span>
     <input type="checkbox" data-key="showBadge">
   </label>
@@ -59,39 +278,40 @@
     <span>Show percentage score</span>
     <input type="checkbox" data-key="showScore">
   </label>
-
-  <div class="block">
-    <div class="row" style="margin-bottom:0">
-      <span>Highlight color</span>
-      <div id="swatch"></div>
-    </div>
-    <input type="range" id="highlightHue" min="0" max="360" step="1">
-  </div>
-
   <label class="row">
-    <span>Color blind mode <span class="hint">(coming soon)</span></span>
-    <input type="checkbox" data-key="colorblindMode" disabled>
+    <span>Lowercase clickbait text</span>
+    <input type="checkbox" data-key="lowercaseText">
   </label>
 
   <h2>Advanced</h2>
 
   <div class="block">
-    <label>
-      Sensitivity threshold: <strong id="thresholdValue"></strong>
-      <input type="range" id="threshold" min="0.3" max="0.95" step="0.05">
-    </label>
+    <div class="row flush">
+      <span>Sensitivity threshold</span>
+      <strong id="thresholdValue"></strong>
+    </div>
+    <input type="range" id="threshold" min="0.0" max="0.95" step="0.05">
     <div class="hint">Lower catches more headlines but flags more false positives.</div>
   </div>
 
-  <label class="row">
-    <span>Disable on <strong id="siteName">this site</strong></span>
-    <input type="checkbox" id="siteToggle">
-    </label>
-
-    <div class="block">
-    <div class="hint">Disabled sites</div>
-    <ul id="siteList"></ul>
+  <div class="block">
+    <div class="field-label">Trigger words</div>
+    <div class="hint">Headlines containing these are always flagged as clickbait.</div>
+    <div class="row flush" style="margin-top: 8px">
+      <input type="text" id="triggerInput" placeholder="e.g. you won't believe">
+      <button class="btn" id="triggerAdd">Add</button>
     </div>
+    <ul class="item-list" id="triggerList"></ul>
+  </div>
+
+  <div class="block">
+    <label class="row">
+      <span>Disable on <strong id="siteName">this site</strong></span>
+      <input type="checkbox" id="siteToggle">
+    </label>
+    <div class="field-label">Disabled sites</div>
+    <ul class="item-list" id="siteList"></ul>
+  </div>
 
   <script src="popup.js"></script>
 </body>

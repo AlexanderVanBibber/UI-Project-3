@@ -4,6 +4,10 @@ This UI uses the RoBERTa Clickbait Classifier to identify potential clickbait in
 
 # How to Use
 
+## 0. Navigate to the extension folder
+
+    cd extension
+
 ## 1. Install the Python dependencies
 You need Python 3.9 or newer (3.11 or 3.12 is the safest choice, since PyTorch can lag behind brand-new Python releases). From the repo folder:
 
@@ -16,6 +20,10 @@ You need Python 3.9 or newer (3.11 or 3.12 is the safest choice, since PyTorch c
     python -m uvicorn server:app --port 8000
 
 The first start downloads the classifier model (several hundred MB), so it can take a few minutes. Wait until you see `Uvicorn running on http://127.0.0.1:8000`. Keep this terminal open while you use the extension.
+
+## 2.5. Delete the pycache folder
+
+Sometimes a "pycache" folder is generated when the server starts up. Chrome will not allow any file that begins with an underscore to be loaded. Delete this folder to ensure you can load the extension!
 
 ## 3. Load the extension
 Go to chrome://extensions and turn on Developer mode. Click "Load Unpacked" and select the repo folder.
