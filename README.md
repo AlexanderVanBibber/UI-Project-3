@@ -10,14 +10,30 @@ In the age of mis- and disinformation, our most valuable resource is our time/at
 
 ## Sketches
 
-Series of images of sketches with short descriptions...
+Initial draft, labeling clickbait and images as well as targeted ads
+![Jason's sketch](./assets/jason_sketch.jpg)
+
+Another draft sketch showing a potential demo layout
+![Colin's Sketch](./assets/colin_sketch.png)
+
+Sketch looking into overlays
+![Alex's First Sketch](./assets/alex_sketch_1.jpg)
+
+Sketch for extension settings
+![Alex's Second Sketch](./assets/alex_sketch_2.jpg)
 
 ## Implementation
 
-This project was implemented using Svelte, CSS, and JavaScript in addition to an AWS Lambda function to host the machine learning model at a publicly available endpoint. The ML model used is pulled from a chrome extension.
+This project was implemented using Svelte, CSS, and JavaScript in addition to an AWS Lambda function to host the machine learning model at a publicly available endpoint. The ML model used is pulled from a chrome extension (included and extended in this repo).
+
+The AWS Lambda uses the Docker image defined in `/lambda`
 
 ## AI Usage
 
-Likely, more to come...
+LLMs were used as a time saving measure for implementation. Design concepts along with some portions of the code were still human made.
+
+## Demo
+
+Demo video can be found [here](https://uploads.keycap.one/u/j6pJJ7zRCk.mp4)
 
 [^1]: This UI uses the RoBERTa Clickbait Classifier to identify potential clickbait in news headlines, video titles, and any HTML headers.
